@@ -1,0 +1,49 @@
+name: "SupportTriageEnv"
+description: >
+  An autonomous customer support triage environment for benchmarking LLM agents.
+  The agent must resolve three progressively difficult tickets using database
+  lookups, order tracking, and partial financial refunds. Deterministic graders
+  score each task independently on a 0.0–1.0 scale.
+version: "1.0.0"
+
+environment:
+  entrypoint: "env.py"
+  class_name: "SupportTriageEnv"
+
+tasks:
+  - id: "E-001"
+    name: "Account Lockout / Password Reset"
+    difficulty: "easy"
+    description: >
+      Customer cannot log in after multiple failed password attempts.
+      Correct resolution: escalate to Tier-2 engineering.
+    grader: "reply_and_resolve with resolution_code=escalated"
+    max_score: 1.0
+
+  - id: "M-001"
+    name: "Missing Shipment Inquiry"
+    difficulty: "medium"
+    description: >
+      Customer reports a laptop order placed 5 days ago with no tracking info.
+      Agent must look up the user, retrieve the order, and provide the tracking
+      number (1Z9999XABC) in the resolution message.
+    grader: "reply_and_resolve with resolution_code=shipped and tracking in message"
+    max_score: 1.0
+
+  - id: "H-001"
+    name: "Billing Dispute — Double Charge Refund"
+    difficulty: "hard"
+    description: >
+      Customer was charged $100 instead of $50 for a subscription (duplicate
+      billing). Agent must look up the user, retrieve order ORD-123, issue a
+      partial refund of exactly $50, then resolve with resolution_code=refunded.
+    grader: "issue_refund(amount=50.0) followed by reply_and_resolve with resolution_code=refunded"
+    max_score: 1.0
+
+tags:
+  - openenv
+  - support-triage
+  - customer-service
+  - workflow
+  - database
+  - financial
